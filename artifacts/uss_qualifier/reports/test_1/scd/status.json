@@ -1,0 +1,20 @@
+{
+  "test_run_information": {
+    "test_run_id": "acfdffb11c1c48ccef590b399f01eb59999c9c05dbb5a24e5e4c25bb1c883f4d",
+    "start_time": "2026-12-11 15:50:59 UTC",
+    "end_time": "2026-12-11 15:52:14 UTC",
+    "baseline": "645026f0436df20dc124750a9e95b03e0d7df364d181a7c041898c2f25710d1c",
+    "environment": "e1331aa09c6bb90a45cd5d1a5305cf4d4ac518a13e01681c338dba65ab47d4dd"
+  },
+  "participant_verifications": {
+    "uss1": {
+      "status": "NotFullyVerified",
+      "system_version": "0.0.0+24cab2c"
+    },
+    "uss2": {
+      "status": "NotFullyVerified",
+      "system_version": "0.0.0+24cab2c"
+    }
+  },
+  "artifact_configuration": "scd"
+}

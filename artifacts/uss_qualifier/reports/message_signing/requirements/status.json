@@ -1,0 +1,11 @@
+{
+  "test_run_information": {
+    "test_run_id": "54496ddbf5e5bcc4a1899ef2a2f6ebc194ec322f3dde5ad8da82b827c2ae299a",
+    "start_time": "2026-12-11 15:51:05 UTC",
+    "end_time": "2026-12-11 15:52:10 UTC",
+    "baseline": "405a99e7b905197431ea54473cbfff773bf8de9c1311a8f1fc5641f84db79eed",
+    "environment": "c3fcf117306f2496f691ace7184a78270bc45e011df50b54ccdd666c9cd67b70"
+  },
+  "participant_verifications": {},
+  "artifact_configuration": "requirements"
+}

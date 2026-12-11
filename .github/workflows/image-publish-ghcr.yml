@@ -1,0 +1,96 @@
+# This workflow builds the monitoring docker image and pushes it to the GitHub
+# Container Registry (ghcr.io) on every push to the main branch.
+#
+# It is specific to this fork and intentionally separate from image-publish.yml
+# (which publishes upstream releases to Docker Hub) so that syncing with
+# upstream does not produce conflicts.
+#
+# No secrets need to be configured: the workflow authenticates with the
+# GITHUB_TOKEN that GitHub provides to every workflow run.
+#
+# Published tags:
+#   ghcr.io/<owner>/<repository>:<version>  (see scripts/git/get_version.py --format imagetag)
+#   ghcr.io/<owner>/<repository>:latest
+# For this fork: ghcr.io/panka-sw/interuss-monitoring
+
+name: Publish monitoring image to GitHub Container Registry (on push to main)
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # Allows a manual run from the Actions tab
+permissions:
+  contents: read
+# Publish one image at a time so that an older commit cannot overwrite `latest`
+# after a newer one.
+concurrency:
+  group: image-publish-ghcr
+  cancel-in-progress: false
+jobs:
+  ghcr-push:
+    name: Build and Push to ghcr.io
+    runs-on: ubuntu-26.04
+    if: github.repository == 'PANKA-SW/interuss-monitoring'
+    permissions:
+      contents: read
+      packages: write # needed for pushing the image to ghcr.io
+
+    steps:
+      - name: Job information
+        run: |
+          echo "Job information"
+          echo "Trigger: ${{ github.event_name }}"
+          echo "Host: ${{ runner.os }}"
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${GITHUB_REF}"
+          docker images
+          docker version
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          submodules: true
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The image is built and pushed by a dedicated BuildKit builder rather
+      # than with build/build_and_push.sh (`docker image build` followed by
+      # `docker image push`).  The runner's Docker daemon shares its layer store
+      # with images preinstalled on the runner (e.g. ghcr.io/github/gh-aw-mcpg).
+      # When one of our layers is identical to a layer of such an image, the
+      # daemon asks ghcr.io to mount it from that foreign repository and the
+      # registry then rejects our image manifest with "denied".  A separate
+      # builder has no knowledge of those images and uploads every layer itself.
+      - name: Create builder
+        run: docker buildx create --name ghcr-publish --driver docker-container --use
+
+      - name: Build and push image
+        run: |
+          set -euo pipefail
+
+          # The image is named after the repository; ghcr.io requires lowercase
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          # Same version information as monitoring/build.sh
+          IMAGE_TAG=$(scripts/git/get_version.py --format imagetag)
+          VERSION_STR=$(scripts/git/get_version.py --format pep440)
+          COMMIT_HASH=$(scripts/git/get_version.py --format commitsha1)
+          scripts/git/write_version_file.py > /dev/null
+
+          echo "Building and pushing ${IMAGE}:${IMAGE_TAG} (version ${VERSION_STR}, commit ${COMMIT_HASH})"
+          docker buildx build \
+            -f monitoring/Dockerfile \
+            -t "${IMAGE}:${IMAGE_TAG}" \
+            -t "${IMAGE}:latest" \
+            --build-arg version="${VERSION_STR}" \
+            --build-arg commit_hash="${COMMIT_HASH}" \
+            --provenance=false \
+            --push \
+            .

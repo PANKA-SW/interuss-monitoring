@@ -256,7 +256,7 @@ class OIRSimple(TestScenario):
 
         self._current_oir_params = self._test_params_for_current_time()
         self._current_oir_params.uss_base_url = (
-            self._current_oir_params.uss_base_url + "?correct-ovn-mutation=true"
+            self._current_oir_params.uss_base_url + "/correct-ovn-mutation"
         )
         mutated_oir, _, q = oir_fragments.update_oir_query(
             scenario=self,

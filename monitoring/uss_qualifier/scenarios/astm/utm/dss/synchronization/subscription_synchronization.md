@@ -151,6 +151,9 @@ If the subscription can be deleted by a client which did not create it, via a DS
 following its creation on the primary DSS, either one of the primary DSS or the DSS that accepted the deletion failed to properly broadcast, respectively take into account, the manage of the subscription,
 and therefore violates **[astm.f3548.v21.DSS0210,1b](../../../../../requirements/astm/f3548/v21.md)**.
 
+The deletion attempt is expected to be rejected with either a 403 or a 409 response: the ASTM F3548-21 OpenAPI
+specifies 409 for a subscription owned by a different client, and the InterUSS DSS implementation responds with 403.
+
 ### Delete subscription on primary test step
 
 Attempt to delete the subscription that was created on the primary DSS through the primary DSS in various ways,

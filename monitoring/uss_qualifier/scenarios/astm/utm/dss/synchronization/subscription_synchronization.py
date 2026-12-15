@@ -652,11 +652,13 @@ class SubscriptionSynchronization(TestScenario):
                 "Subscription deletion with different non-managing credentials on secondary DSS fails",
                 [secondary_dss.participant_id],
             ) as check:
-                if deleted_sub.status_code != 403:
+                # The ASTM F3548-21 OpenAPI (deleteSubscription) specifies 409 for a subscription
+                # owned by a different client; the InterUSS DSS responds with 403.
+                if deleted_sub.status_code not in (403, 409):
                     check.record_failed(
                         "Subscription deletion with main credentials did not fail",
                         details=f"Subscription deletion with main credentials did not fail with the expected "
-                        f"status code of 403; instead returned {deleted_sub.status_code}",
+                        f"status code of 403 or 409; instead returned {deleted_sub.status_code}",
                         query_timestamps=[deleted_sub.request.timestamp],
                     )
 

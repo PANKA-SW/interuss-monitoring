@@ -1,0 +1,169 @@
+{
+  "codebase_version": "0.0.0+74f79cd",
+  "commit_hash": "74f79cdea8bad6496762b7a08a382fa96113b2e3",
+  "baseline_signature": "d63427a09e0143f211d0a5e5657d2d07397afb05443c2f8c16280c75658701cd",
+  "environment_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "configuration": {
+    "v1": {
+      "test_run": {
+        "resources": {
+          "resource_declarations": {
+            "noop_config": {
+              "resource_type": "resources.dev.NoOpResource",
+              "specification": {
+                "sleep_secs": 5
+              },
+              "dependencies": {}
+            }
+          }
+        },
+        "action": {
+          "test_suite": {
+            "suite_definition": {
+              "name": "No-op",
+              "resources": {
+                "noop_config": "resources.dev.NoOpResource"
+              },
+              "actions": [
+                {
+                  "test_scenario": {
+                    "scenario_type": "scenarios.dev.NoOp",
+                    "resources": {
+                      "noop_config": "noop_config"
+                    }
+                  }
+                }
+              ]
+            },
+            "resources": {
+              "noop_config": "noop_config"
+            }
+          }
+        },
+        "non_baseline_inputs": null
+      },
+      "artifacts": {
+        "raw_report": {
+          "indent": 2,
+          "redact_access_tokens": true
+        },
+        "sequence_view": {
+          "redact_access_tokens": true,
+          "render_kml": true
+        },
+        "report_html": {
+          "redact_access_tokens": true
+        },
+        "timing_report": {
+          "percentage_of_time_to_break_down": 100.0
+        },
+        "globally_expanded_report": null,
+        "templated_reports": null,
+        "tested_requirements": null,
+        "ai_helpers": null
+      },
+      "validation": {
+        "criteria": [
+          {
+            "applicability": {
+              "test_scenarios": {}
+            },
+            "pass_condition": {
+              "each_element": {
+                "has_execution_error": false
+              }
+            }
+          },
+          {
+            "applicability": {
+              "failed_checks": {
+                "has_severity": {
+                  "higher_than": "Low"
+                },
+                "is_acceptable": false
+              }
+            },
+            "pass_condition": {
+              "elements": {
+                "count": {
+                  "equal_to": 0.0
+                }
+              }
+            }
+          },
+          {
+            "applicability": {
+              "skipped_actions": {}
+            },
+            "pass_condition": {
+              "elements": {
+                "count": {
+                  "equal_to": 0.0
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "report": {
+    "test_suite": {
+      "name": "No-op",
+      "suite_type": "<in-configuration definition>",
+      "documentation_url": "",
+      "start_time": "2026-12-16T10:13:00.319443Z",
+      "actions": [
+        {
+          "test_scenario": {
+            "name": "NoOp",
+            "scenario_type": "scenarios.dev.NoOp",
+            "documentation_url": "https://github.com/interuss/monitoring/blob/74f79cdea8bad6496762b7a08a382fa96113b2e3/monitoring/uss_qualifier/scenarios/dev/noop.md",
+            "resource_origins": {
+              "noop_config": "noop_config in top-level resource pool"
+            },
+            "resource_participants": {},
+            "start_time": "2026-12-16T10:13:00.320301Z",
+            "cases": [
+              {
+                "name": "Sleep",
+                "documentation_url": "https://github.com/interuss/monitoring/blob/74f79cdea8bad6496762b7a08a382fa96113b2e3/monitoring/uss_qualifier/scenarios/dev/noop.md#sleep-test-case",
+                "start_time": "2026-12-16T10:13:00.320611Z",
+                "steps": [
+                  {
+                    "name": "Sleep",
+                    "documentation_url": "https://github.com/interuss/monitoring/blob/74f79cdea8bad6496762b7a08a382fa96113b2e3/monitoring/uss_qualifier/scenarios/dev/noop.md#sleep-test-step",
+                    "start_time": "2026-12-16T10:13:00.320717Z",
+                    "failed_checks": [],
+                    "passed_checks": [],
+                    "delays": [
+                      {
+                        "start_time": "2026-12-16T10:13:00.321012Z",
+                        "duration": "5s",
+                        "reason": "the no-op scenario sleeps for the specified time"
+                      }
+                    ],
+                    "end_time": "2026-12-16T10:13:05.321426Z"
+                  }
+                ],
+                "end_time": "2026-12-16T10:13:05.321447Z"
+              }
+            ],
+            "notes": {
+              "Start time": {
+                "message": "Starting at 2026-12-16T10:13:00.320864+00:00Z, sleeping for 5s...",
+                "timestamp": "2026-12-16T10:13:00.320872Z"
+              },
+              "End time": {
+                "message": "Ending at 2026-12-16T10:13:05.321215+00:00Z.",
+                "timestamp": "2026-12-16T10:13:05.321261Z"
+              }
+            },
+            "end_time": "2026-12-16T10:13:05.321729Z"
+          }
+        }
+      ],
+      "end_time": "2026-12-16T10:13:05.322240Z"
+    }
+  }
+}

@@ -43,18 +43,26 @@ FROM astral/uv:0.13.10-python3.14-trixie-slim@sha256:b093dbbd7963c765325ecdf866d
 #   openssl: Provides TLS tools
 #   curl: Useful debugging utility
 #   ca-certificates: Needed to accurately validate TLS connections
-RUN apt-get update --fix-missing && apt-get install -y make openssl curl && apt-get install ca-certificates
+# Recommended packages are not installed and the package lists are removed in the same layer to keep the image small.
+RUN apt-get update --fix-missing \
+    && apt-get install -y --no-install-recommends make openssl curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 # Required to build in an ARM environment
 #   gevent: libffi-dev libssl-dev python3-dev build-essential
 #   lxml: libxml2-dev libxslt-dev
 RUN if [ "$(uname -m)" = "aarch64" ]; then \
-    apt-get install -y libffi-dev libssl-dev python3-dev build-essential libxml2-dev libxslt-dev \
+    apt-get update --fix-missing \
+    && apt-get install -y libffi-dev libssl-dev python3-dev build-essential libxml2-dev libxslt-dev \
+    && rm -rf /var/lib/apt/lists/* \
 ; fi
 
 RUN mkdir -p /app/
 
 # Install dependencies
+# The test suites that some dependencies ship in `tests` folders are not needed at runtime and are removed in the same
+# layer to keep the image small.  Only folders named exactly `tests` are removed: folders like `numpy/testing` are
+# public modules that other packages import.
 ENV UV_LINK_MODE=copy
 ENV UV_PROJECT_ENVIRONMENT=/venv/
 ENV VIRTUAL_ENV=/venv/
@@ -62,7 +70,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=./uv.lock,target=/app/uv.lock \
     --mount=type=bind,source=./pyproject.toml,target=/app/pyproject.toml \
     cd /app/ && \
-    uv sync --locked --no-install-project --compile-bytecode
+    uv sync --locked --no-install-project --compile-bytecode && \
+    find /venv/ -type d -name tests -prune -exec rm -rf {} +
 
 # Ensure UV doesn't check dependencies or lock file (we've already installed everything for the base system above)
 ENV UV_FROZEN=1

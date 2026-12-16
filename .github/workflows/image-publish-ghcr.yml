@@ -84,6 +84,9 @@ jobs:
           COMMIT_HASH=$(scripts/git/get_version.py --format commitsha1)
           scripts/git/write_version_file.py > /dev/null
 
+          # The layers are compressed with zstd rather than the default gzip: the image is
+          # smaller to download and faster to unpack.  `force-compression` also recompresses
+          # the layers of the base image, which are published with gzip.
           echo "Building and pushing ${IMAGE}:${IMAGE_TAG} (version ${VERSION_STR}, commit ${COMMIT_HASH})"
           docker buildx build \
             -f monitoring/Dockerfile \
@@ -92,5 +95,5 @@ jobs:
             --build-arg version="${VERSION_STR}" \
             --build-arg commit_hash="${COMMIT_HASH}" \
             --provenance=false \
-            --push \
+            --output type=registry,compression=zstd,compression-level=19,force-compression=true,oci-mediatypes=true \
             .
